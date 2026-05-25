@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Raporlar{% endblock %}
+{% block page_title %}Raporlar{% endblock %}
+{% block page_sub %}Kaydedilen analiz raporları{% endblock %}
+
+{% block content %}
+<div class="ph">
+  <div>
+    <h1>Raporlarım</h1>
+    <p>Analiz sayfasından kaydettiğiniz raporlar burada listelenir.</p>
+  </div>
+</div>
+
+{% if reports %}
+<div class="card">
+  <div class="sec-hd mb14">
+    <div><div class="sec-ttl">Tüm Raporlar</div></div>
+    <span class="badge badge-p">{{ reports|length }} rapor</span>
+  </div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Rapor Adı</th>
+          <th>Dataset</th>
+          <th>Bağlam</th>
+          <th>Tarih</th>
+          <th>İşlem</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reports %}
+        <tr>
+          <td class="bold">{{ r.title }}</td>
+          <td>
+            <a href="{% url 'dataset_dashboard' r.dataset.id %}" style="color:var(--P);text-decoration:none;font-weight:600">
+              {{ r.dataset.title }}
+            </a>
+          </td>
+          <td>
+            {% if r.context_type == 'İş & Satış' %}<span class="badge badge-g">{{ r.context_type }}</span>
+            {% elif r.context_type == 'Sağlık' %}<span class="badge badge-r">{{ r.context_type }}</span>
+            {% elif r.context_type == 'Eğitim' %}<span class="badge badge-b">{{ r.context_type }}</span>
+            {% else %}<span class="badge badge-gr">{{ r.context_type }}</span>{% endif %}
+          </td>
+          <td class="muted text-sm">{{ r.created_at|date:"d M Y H:i" }}</td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <a href="{% url 'report_detail' r.id %}" class="btn btn-prim btn-sm">📄 Görüntüle</a>
+              <form method="post" action="{% url 'delete_report' r.id %}" style="display:inline" onsubmit="return confirm('Rapor silinsin mi?')">
+                {% csrf_token %}<button type="submit" class="btn btn-red btn-sm">🗑</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="empty">
+    <div class="empty-ico">📄</div>
+    <h3>Henüz rapor yok</h3>
+    <p>Analiz sayfasında "Raporu Kaydet" butonuna basarak raporlarınızı buraya ekleyebilirsiniz.</p>
+    <div style="margin-top:18px">
+      <a href="{% url 'dataset_list' %}" class="btn btn-prim">📂 Datasetlerime Git</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

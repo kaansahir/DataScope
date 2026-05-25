@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% block title %}Dönem Karşılaştırması{% endblock %}
+{% block page_title %}Dönem Karşılaştırması{% endblock %}
+{% block page_sub %}İki dataseti seç ve karşılaştır{% endblock %}
+
+{% block content %}
+
+<!-- SEÇİM FORMU -->
+<div class="card mb20">
+  <div class="sec-ttl mb14">📂 Dataset Seç</div>
+  <form method="GET" action="{% url 'compare_datasets' %}">
+    <div class="g2" style="margin-bottom:14px">
+      <div>
+        <label class="fl">1. Dataset</label>
+        <select name="dataset1" class="fc" onchange="this.form.submit()">
+          <option value="">— Seçin —</option>
+          {% for d in datasets %}
+          <option value="{{ d.id }}" {% if dataset1_id == d.id|stringformat:"s" %}selected{% endif %}>
+            {{ d.title }} ({{ d.row_count }} satır)
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="fl">2. Dataset</label>
+        <select name="dataset2" class="fc" onchange="this.form.submit()">
+          <option value="">— Seçin —</option>
+          {% for d in datasets %}
+          <option value="{{ d.id }}" {% if dataset2_id == d.id|stringformat:"s" %}selected{% endif %}>
+            {{ d.title }} ({{ d.row_count }} satır)
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-prim">🔀 Karşılaştır</button>
+  </form>
+</div>
+
+<!-- HATA -->
+{% if error %}
+<div class="card" style="border-left:3px solid var(--RED);margin-bottom:20px">
+  <div style="font-size:22px;margin-bottom:8px">⚠️</div>
+  <div class="sec-ttl">Karşılaştırma yapılamadı</div>
+  <p class="muted text-sm" style="margin-top:6px">{{ error }}</p>
+</div>
+{% endif %}
+
+<!-- SONUÇLAR -->
+{% if comparison %}
+
+<!-- UYUMLULUK SKORU -->
+<div class="kpi-grid mb20">
+  <div class="kpi kpi-p">
+    <div class="kpi-ico">🔗</div>
+    <div class="kpi-lbl">Uyumluluk Skoru</div>
+    <div class="kpi-val">{{ comparison.compat_score }}<span style="font-size:16px;font-weight:500;color:var(--T3)">%</span></div>
+    <div class="kpi-note">ortak sütun oranı</div>
+  </div>
+  <div class="kpi kpi-b">
+    <div class="kpi-ico">📊</div>
+    <div class="kpi-lbl">Ortak Sütun</div>
+    <div class="kpi-val">{{ comparison.common_cols|length }}</div>
+    <div class="kpi-note">karşılaştırılabilir</div>
+  </div>
+  <div class="kpi kpi-g">
+    <div class="kpi-ico">📋</div>
+    <div class="kpi-lbl">{{ dataset1.title }} Satır</div>
+    <div class="kpi-val">{{ comparison.stats1.rows }}</div>
+  </div>
+  <div class="kpi kpi-o">
+    <div class="kpi-ico">📋</div>
+    <div class="kpi-lbl">{{ dataset2.title }} Satır</div>
+    <div class="kpi-val">{{ comparison.stats2.rows }}</div>
+  </div>
+</div>
+
+<!-- METRİK KARŞILAŞTIRMA TABLOSU -->
+{% if comparison.metric_comparison %}
+<div class="card mb20">
+  <div class="sec-hd mb14">
+    <div>
+      <div class="sec-ttl">📈 Metrik Karşılaştırması</div>
+      <div class="sec-sub">Ortak sayısal sütunlarda ortalama değerler</div>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Sütun</th>
+          <th>{{ dataset1.title }}</th>
+          <th>{{ dataset2.title }}</th>
+          <th>Fark</th>
+          <th>Değişim %</th>
+          <th>Yön</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in comparison.metric_comparison %}
+        <tr>
+          <td class="bold">{{ m.col }}</td>
+          <td>{{ m.m1 }}</td>
+          <td>{{ m.m2 }}</td>
+          <td>
+            {% if m.diff > 0 %}
+            <span style="color:var(--GRN);font-weight:700">+{{ m.diff }}</span>
+            {% elif m.diff < 0 %}
+            <span style="color:var(--RED);font-weight:700">{{ m.diff }}</span>
+            {% else %}
+            <span class="muted">0</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if m.diff_pct > 0 %}
+            <span style="color:var(--GRN)">+{{ m.diff_pct }}%</span>
+            {% elif m.diff_pct < 0 %}
+            <span style="color:var(--RED)">{{ m.diff_pct }}%</span>
+            {% else %}
+            <span class="muted">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if m.direction == 'up' %}
+            <span class="badge badge-g">↑ Artış</span>
+            {% elif m.direction == 'down' %}
+            <span class="badge badge-r">↓ Düşüş</span>
+            {% else %}
+            <span class="badge badge-gr">→ Sabit</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- GRAFİK -->
+<div class="card mb20">
+  <div class="sec-hd mb14">
+    <div>
+      <div class="sec-ttl">📊 Karşılaştırma Grafiği</div>
+      <div class="sec-sub">{{ dataset1.title }} vs {{ dataset2.title }}</div>
+    </div>
+  </div>
+  <div class="chartbox-lg"><canvas id="compareChart"></canvas></div>
+</div>
+{% endif %}
+
+<!-- SÜTUN UYUMLULUĞU -->
+<div class="g3">
+  <div class="card">
+    <div class="sec-ttl mb8">✅ Ortak Sütunlar</div>
+    {% for c in comparison.common_cols %}
+    <span class="badge badge-g" style="margin:2px">{{ c }}</span>
+    {% endfor %}
+  </div>
+  <div class="card">
+    <div class="sec-ttl mb8">⚠️ Sadece {{ dataset1.title }}</div>
+    {% for c in comparison.only_in_1 %}
+    <span class="badge badge-y" style="margin:2px">{{ c }}</span>
+    {% empty %}
+    <span class="muted text-sm">Yok</span>
+    {% endfor %}
+  </div>
+  <div class="card">
+    <div class="sec-ttl mb8">⚠️ Sadece {{ dataset2.title }}</div>
+    {% for c in comparison.only_in_2 %}
+    <span class="badge badge-y" style="margin:2px">{{ c }}</span>
+    {% empty %}
+    <span class="muted text-sm">Yok</span>
+    {% endfor %}
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if comparison and comparison.metric_comparison %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('compareChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ comparison.chart_cols|safe }},
+    datasets: [
+      {
+        label: '{{ dataset1.title }}',
+        data: {{ comparison.chart_vals1|safe }},
+        backgroundColor: 'rgba(95,78,232,.7)',
+        borderRadius: 5,
+      },
+      {
+        label: '{{ dataset2.title }}',
+        data: {{ comparison.chart_vals2|safe }},
+        backgroundColor: 'rgba(0,184,148,.7)',
+        borderRadius: 5,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', labels: { boxWidth: 12, padding: 14 } }
+    },
+    scales: {
+      y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.04)' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

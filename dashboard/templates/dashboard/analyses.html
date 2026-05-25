@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Analizler{% endblock %}
+{% block page_title %}Analizler{% endblock %}
+{% block page_sub %}Tüm datasetlerinizin analiz paneline hızlı erişim{% endblock %}
+
+{% block content %}
+
+<div class="ph">
+  <div>
+    <h1>Analizler</h1>
+    <p>Datasetlerinizi seçin ve analiz panelini açın.</p>
+  </div>
+  <div class="ph-actions">
+
+  </div>
+</div>
+
+{% if datasets %}
+<div style="display:flex;flex-direction:column;gap:12px">
+  {% for d in datasets %}
+  <div class="card" style="display:flex;align-items:center;gap:16px;padding:16px 20px">
+
+    <!-- Sol: Dataset bilgisi -->
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span style="font-size:15px;font-weight:700;color:var(--T1)">{{ d.title }}</span>
+{% if d.is_cleaned %}<span class="badge badge-g" style="font-size:10px;margin-left:6px">✓ Temizlenmiş</span>{% endif %}
+        {% if d.context_type == 'İş & Satış' %}<span class="badge badge-g">{{ d.context_type }}</span>
+        {% elif d.context_type == 'Sağlık' %}<span class="badge badge-r">{{ d.context_type }}</span>
+        {% elif d.context_type == 'Eğitim' %}<span class="badge badge-b">{{ d.context_type }}</span>
+        {% else %}<span class="badge badge-gr">{{ d.context_type }}</span>{% endif %}
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <span class="muted text-sm">📋 {{ d.row_count }} satır</span>
+        <span class="muted text-sm">📐 {{ d.column_count }} sütun</span>
+        <span class="muted text-sm">📅 {{ d.uploaded_at|date:"d M Y" }}</span>
+      </div>
+    </div>
+
+    <!-- Orta: Kalite skoru -->
+    <div style="text-align:center;flex-shrink:0;width:90px">
+      <div style="font-size:22px;font-weight:900;color:{% if d.quality_score >= 85 %}var(--GRN){% elif d.quality_score >= 60 %}var(--YLW){% else %}var(--RED){% endif %}">{{ d.quality_score }}</div>
+      <div style="font-size:10px;color:var(--T3)">/100 kalite</div>
+      {% if d.quality_score >= 85 %}<span class="badge badge-g" style="font-size:10px;margin-top:4px">Yüksek</span>
+      {% elif d.quality_score >= 60 %}<span class="badge badge-y" style="font-size:10px;margin-top:4px">Orta</span>
+      {% else %}<span class="badge badge-r" style="font-size:10px;margin-top:4px">Düşük</span>{% endif %}
+    </div>
+
+    <!-- Sağ: Butonlar -->
+    <div style="display:flex;gap:8px;flex-shrink:0">
+      <a href="{% url 'dataset_dashboard' d.id %}" class="btn btn-prim">📊 Analizi Aç →</a>
+
+    </div>
+
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+<div class="card">
+  <div class="empty">
+    <div class="empty-ico">📊</div>
+    <h3>Henüz analiz yok</h3>
+    <p>Bir CSV veya Excel dosyası yükleyin, sistem otomatik analiz etsin.</p>
+    <div style="margin-top:18px">
+      <a href="{% url 'upload_dataset' %}" class="btn btn-prim">⬆️ Veri Yükle</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

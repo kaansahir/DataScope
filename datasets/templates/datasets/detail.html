@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}{{ dataset.title }} — Detay{% endblock %}
+{% block page_title %}{{ dataset.title }}{% endblock %}
+{% block page_sub %}Dataset detayı — sütun istatistikleri ve veri önizleme{% endblock %}
+
+{% block content %}
+{% if error %}
+<div class="card" style="border-left:3px solid var(--RED)">
+  <div style="font-size:22px;margin-bottom:8px">⚠️</div>
+  <div class="sec-ttl">Dosya okunamadı</div>
+  <p class="muted text-sm" style="margin-top:6px">{{ error }}</p>
+  <div style="margin-top:16px"><a href="{% url 'dataset_list' %}" class="btn btn-sec">← Geri Dön</a></div>
+</div>
+{% else %}
+
+<!-- PAGE HEADER -->
+<div class="ph">
+  <div>
+    <h1>{{ dataset.title }}</h1>
+    <p>{{ stats.rows }} satır · {{ stats.columns }} sütun · Kalite: {{ stats.quality_score }}/100 · {{ dataset.uploaded_at|date:"d M Y" }}</p>
+  </div>
+  <div class="ph-actions">
+    <a href="{% url 'dataset_dashboard' dataset.id %}" class="btn btn-prim">📊 Analizi Aç</a>
+    <a href="{% url 'dataset_list' %}" class="btn btn-sec">← Geri Dön</a>
+  </div>
+</div>
+
+
+
+<!-- SÜTUN TİPLERİ -->
+<div class="g3 mb20">
+  <div class="card card-sm">
+    <div class="sec-ttl mb8">📏 Sayısal Sütunlar</div>
+    {% for c in roles.numeric_columns %}
+    <span class="badge badge-p" style="margin:2px">{{ c }}</span>
+    {% empty %}<span class="muted text-sm">Yok</span>{% endfor %}
+  </div>
+  <div class="card card-sm">
+    <div class="sec-ttl mb8">🗂️ Kategorik Sütunlar</div>
+    {% for c in roles.grouping_columns %}
+    <span class="badge badge-b" style="margin:2px">{{ c }}</span>
+    {% empty %}<span class="muted text-sm">Yok</span>{% endfor %}
+  </div>
+  <div class="card card-sm">
+    <div class="sec-ttl mb8">📅 Tarih Sütunları</div>
+    {% for c in roles.date_columns %}
+    <span class="badge badge-g" style="margin:2px">{{ c }}</span>
+    {% empty %}<span class="muted text-sm">Tespit edilemedi</span>{% endfor %}
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="card mb20">
+  <div class="tab-bar">
+    <button class="tab-btn act" onclick="switchTab('colstats',this)">📐 Sütun İstatistikleri</button>
+    <button class="tab-btn" onclick="switchTab('preview',this)">👁️ Veri Önizleme</button>
+  </div>
+
+  <!-- Sütun İstatistikleri -->
+  <div id="colstats" class="tab-pane act">
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Sütun</th>
+            <th>Tip</th>
+            <th>Boş</th>
+            <th>Boş %</th>
+            <th>Tekil</th>
+            <th>Min</th>
+            <th>Max</th>
+            <th>Ortalama</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in col_stats %}
+          <tr>
+            <td class="bold">{{ c.name }}</td>
+            <td><span class="badge badge-gr">{{ c.dtype }}</span></td>
+            <td>{% if c.nulls > 0 %}<span style="color:var(--RED)">{{ c.nulls }}</span>{% else %}0{% endif %}</td>
+            <td>{{ c.null_pct }}%</td>
+            <td>{{ c.unique }}</td>
+            <td class="muted">{{ c.min }}</td>
+            <td class="muted">{{ c.max }}</td>
+            <td class="muted">{{ c.mean }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Veri Önizleme -->
+  <div id="preview" class="tab-pane">
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>{% for h in preview_headers %}<th>{{ h }}</th>{% endfor %}</tr>
+        </thead>
+        <tbody>
+          {% for row in preview_rows %}
+          <tr>{% for cell in row %}<td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ cell }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted text-xs" style="margin-top:10px">İlk 10 satır gösteriliyor.</p>
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('act'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('act'));
+  document.getElementById(id).classList.add('act');
+  btn.classList.add('act');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}DataScope{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── LIGHT MODE ── */
+:root,[data-theme="light"]{
+  --P:#4f46e5;--PD:#3730a3;--PL:#6366f1;--PS:#eef2ff;--PLT:#f5f3ff;
+  --BG:#f1f4fb;--SURF:#ffffff;--SURF2:#f7f9fd;--SURF3:#eef1f8;
+  --BOR:#e2e8f0;--BOR2:#cbd5e1;
+  --T1:#0f172a;--T2:#334155;--T3:#94a3b8;--T4:#cbd5e1;
+  --GRN:#059669;--GRNs:#ecfdf5;--GRNb:#d1fae5;
+  --RED:#dc2626;--REDs:#fef2f2;--REDb:#fee2e2;
+  --YLW:#d97706;--YLWs:#fffbeb;--YLWb:#fef3c7;
+  --BLU:#2563eb;--BLUs:#eff6ff;--BLUb:#dbeafe;
+  --PUR:#7c3aed;--PURs:#f5f3ff;
+  --SH:0 1px 3px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.05);
+  --SHM:0 8px 24px rgba(15,23,42,.10);
+  --SHL:0 20px 48px rgba(15,23,42,.14);
+  --R:10px;--RL:14px;--RS:7px;--RXS:5px;
+  --SW:232px;--TH:56px;
+  --font:'Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --tr:.18s ease;
+  --sb-bg:#ffffff;
+  --tb-bg:#ffffff;
+  --card-bg:#ffffff;
+  --input-bg:#ffffff;
+  --toggle-bg:#e2e8f0;
+}
+
+/* ── DARK MODE ── */
+[data-theme="dark"]{
+  --P:#818cf8;--PD:#6366f1;--PL:#a5b4fc;--PS:#1e1b4b;--PLT:#1e1b4b;
+  --BG:#0c0e1a;--SURF:#131520;--SURF2:#1a1d2e;--SURF3:#222540;
+  --BOR:#2a2d42;--BOR2:#363a54;
+  --T1:#f1f5f9;--T2:#94a3b8;--T3:#475569;--T4:#2a2d42;
+  --GRN:#34d399;--GRNs:#022c22;--GRNb:#064e3b;
+  --RED:#f87171;--REDs:#1c0a0a;--REDb:#451a1a;
+  --YLW:#fbbf24;--YLWs:#1c1200;--YLWb:#3d2800;
+  --BLU:#60a5fa;--BLUs:#0c1a3d;--BLUb:#1e3a6e;
+  --PUR:#a78bfa;--PURs:#1e1b4b;
+  --SH:0 1px 3px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25);
+  --SHM:0 8px 24px rgba(0,0,0,.4);
+  --SHL:0 20px 48px rgba(0,0,0,.5);
+  --sb-bg:#131520;
+  --tb-bg:#131520;
+  --card-bg:#131520;
+  --input-bg:#1a1d2e;
+  --toggle-bg:#2a2d42;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{transition:background var(--tr),color var(--tr)}
+body{font-family:var(--font);background:var(--BG);color:var(--T1);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;transition:background var(--tr),color var(--tr)}
+
+/* ── SIDEBAR ── */
+.sb{position:fixed;top:0;left:0;bottom:0;width:var(--SW);background:var(--sb-bg);border-right:1px solid var(--BOR);display:flex;flex-direction:column;z-index:300;transition:background var(--tr),border-color var(--tr)}
+.sb-brand{height:var(--TH);display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--BOR);flex-shrink:0}
+.sb-logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#4f46e5,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;box-shadow:0 2px 8px rgba(79,70,229,.35)}
+.sb-brandname{font-size:16px;font-weight:800;color:var(--T1);letter-spacing:-.4px}
+.sb-brandtag{font-size:10px;color:var(--T3);margin-top:-2px;font-weight:500}
+.sb-body{flex:1;padding:10px 8px;overflow-y:auto}
+.sb-section{margin-bottom:18px}
+.sb-seclabel{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--T3);padding:0 10px;margin-bottom:4px}
+.sb-link{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--RS);font-size:13px;font-weight:500;color:var(--T2);text-decoration:none;transition:all var(--tr);margin-bottom:1px}
+.sb-link:hover{background:var(--SURF2);color:var(--T1)}
+.sb-link.act{background:var(--PS);color:var(--P);font-weight:700}
+.sb-link .ico{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+.sb-footer{padding:10px;border-top:1px solid var(--BOR);flex-shrink:0}
+.uc{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--RS);background:var(--SURF2);border:1px solid var(--BOR);margin-bottom:8px;text-decoration:none;transition:all var(--tr)}
+.uc:hover{border-color:var(--BOR2)}
+.ua{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0}
+.uc-name{font-size:13px;font-weight:600;color:var(--T1)}
+.uc-role{font-size:10px;color:var(--T3)}
+
+/* ── TOPBAR ── */
+.tb{position:fixed;top:0;left:var(--SW);right:0;height:var(--TH);background:var(--tb-bg);border-bottom:1px solid var(--BOR);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:200;transition:background var(--tr),border-color var(--tr)}
+.tb-l{display:flex;align-items:center;gap:12px}
+.tb-r{display:flex;align-items:center;gap:8px}
+.pg-title{font-size:15px;font-weight:700;color:var(--T1)}
+.pg-sub{font-size:11px;color:var(--T3);margin-top:1px}
+
+/* ── DARK MODE TOGGLE ── */
+.dm-toggle{position:relative;width:40px;height:22px;cursor:pointer;flex-shrink:0}
+.dm-toggle input{opacity:0;width:0;height:0;position:absolute}
+.dm-track{position:absolute;inset:0;background:var(--toggle-bg);border-radius:999px;transition:background var(--tr);border:1px solid var(--BOR)}
+.dm-thumb{position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform var(--tr);display:flex;align-items:center;justify-content:center;font-size:9px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.dm-toggle input:checked + .dm-track{background:var(--P)}
+.dm-toggle input:checked ~ .dm-thumb{transform:translateX(18px)}
+.dm-label{font-size:12px;color:var(--T3);font-weight:500;white-space:nowrap}
+
+/* ── LAYOUT ── */
+.layout{padding-top:var(--TH);padding-left:var(--SW);min-height:100vh}
+.main{padding:20px 22px}
+.wrap{max-width:1480px;margin:0 auto}
+
+/* ── CARDS ── */
+.card{background:var(--card-bg);border:1px solid var(--BOR);border-radius:var(--R);padding:18px;box-shadow:var(--SH);transition:background var(--tr),border-color var(--tr)}
+.card-sm{padding:13px 15px}
+.card:hover{box-shadow:var(--SHM)}
+
+/* ── KPI ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--card-bg);border:1px solid var(--BOR);border-radius:var(--R);padding:14px 16px;position:relative;overflow:hidden;box-shadow:var(--SH);transition:all var(--tr)}
+.kpi:hover{transform:translateY(-1px);box-shadow:var(--SHM)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kpi-p::before{background:linear-gradient(90deg,#4f46e5,#818cf8)}
+.kpi-g::before{background:linear-gradient(90deg,#059669,#34d399)}
+.kpi-b::before{background:linear-gradient(90deg,#2563eb,#60a5fa)}
+.kpi-o::before{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.kpi-r::before{background:linear-gradient(90deg,#dc2626,#f87171)}
+.kpi-ico{font-size:18px;margin-bottom:8px;opacity:.85}
+.kpi-lbl{font-size:10px;font-weight:700;color:var(--T3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.kpi-val{font-size:26px;font-weight:800;color:var(--T1);line-height:1;letter-spacing:-.5px}
+.kpi-note{font-size:11px;color:var(--T3);margin-top:4px}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.badge-p{background:var(--PS);color:var(--P)}
+.badge-g{background:var(--GRNs);color:var(--GRN)}
+.badge-r{background:var(--REDs);color:var(--RED)}
+.badge-y{background:var(--YLWs);color:var(--YLW)}
+.badge-b{background:var(--BLUs);color:var(--BLU)}
+.badge-gr{background:var(--SURF2);color:var(--T2);border:1px solid var(--BOR)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--RS);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;border:none;transition:all var(--tr);font-family:var(--font)}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-prim{background:var(--P);color:#fff}
+.btn-prim:hover{background:var(--PD);box-shadow:0 4px 14px rgba(79,70,229,.35)}
+.btn-out{background:transparent;color:var(--P);border:1.5px solid var(--P)}
+.btn-out:hover{background:var(--PS)}
+.btn-sec{background:var(--SURF2);color:var(--T2);border:1px solid var(--BOR)}
+.btn-sec:hover{background:var(--SURF3)}
+.btn-red{background:var(--REDs);color:var(--RED);border:1px solid var(--REDb)}
+.btn-red:hover{background:var(--REDb)}
+
+/* ── SECTION HEADERS ── */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-ttl{font-size:14px;font-weight:700;color:var(--T1)}
+.sec-sub{font-size:11px;color:var(--T3);margin-top:2px}
+
+/* ── PAGE HEADER ── */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.ph h1{font-size:22px;font-weight:800;color:var(--T1);line-height:1.2;letter-spacing:-.3px}
+.ph p{font-size:12px;color:var(--T3);margin-top:4px}
+.ph-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
+
+/* ── INSIGHT ── */
+.ins{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:var(--RS);border:1px solid var(--BOR);background:var(--SURF);margin-bottom:8px;transition:all var(--tr)}
+.ins.critical{border-left:3px solid var(--RED);background:var(--REDs)}
+.ins.important{border-left:3px solid var(--YLW);background:var(--YLWs)}
+.ins.info{border-left:3px solid var(--BLU);background:var(--BLUs)}
+.ins-ico{font-size:17px;flex-shrink:0;margin-top:1px}
+.ins-txt{font-size:13px;color:var(--T1);line-height:1.6}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--T3);padding:9px 13px;background:var(--SURF2);border-bottom:1px solid var(--BOR);text-align:left}
+.tbl td{padding:9px 13px;border-bottom:1px solid var(--BOR);font-size:13px;color:var(--T2);transition:background var(--tr)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--SURF2)}
+.tbl-wrap{overflow-x:auto}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:48px 24px}
+.empty-ico{font-size:42px;margin-bottom:12px;opacity:.6}
+.empty h3{font-size:16px;font-weight:700;color:var(--T2);margin-bottom:6px}
+.empty p{font-size:13px;color:var(--T3)}
+
+/* ── CHARTS ── */
+.chartbox{height:280px;position:relative}
+.chartbox-lg{height:340px;position:relative}
+
+/* ── GRIDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g12{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.g21{display:grid;grid-template-columns:1fr 2fr;gap:14px}
+@media(max-width:960px){.g2,.g3,.g12,.g21{grid-template-columns:1fr}}
+
+/* ── MESSAGES ── */
+.msgs{padding:0 22px;margin-top:8px}
+.msg{padding:10px 15px;border-radius:var(--RS);margin-bottom:6px;font-size:13px;font-weight:600}
+.msg.success{background:var(--GRNs);color:var(--GRN);border:1px solid var(--GRNb)}
+.msg.error{background:var(--REDs);color:var(--RED);border:1px solid var(--REDb)}
+
+/* ── UTILS ── */
+.mb14{margin-bottom:14px}.mb20{margin-bottom:20px}.mb8{margin-bottom:8px}.mb10{margin-bottom:10px}.mb12{margin-bottom:12px}
+.flex{display:flex}.gap8{gap:8px}.gap12{gap:12px}
+.ai-c{align-items:center}.jb{justify-content:space-between}
+.muted{color:var(--T3)}.bold{font-weight:700}
+.text-sm{font-size:12px}.text-xs{font-size:11px}
+.w100{width:100%}
+
+/* ── FORM ── */
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--T2);margin-bottom:5px}
+.fc{width:100%;padding:9px 12px;border:1.5px solid var(--BOR2);border-radius:var(--RS);font-size:14px;color:var(--T1);background:var(--input-bg);outline:none;transition:all var(--tr);font-family:var(--font)}
+.fc:focus{border-color:var(--P);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+
+/* ── TAB ── */
+.tab-bar{display:flex;gap:2px;border-bottom:1px solid var(--BOR);margin-bottom:16px}
+.tab-btn{padding:9px 16px;font-size:13px;font-weight:600;color:var(--T3);cursor:pointer;border:none;background:transparent;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all var(--tr);font-family:var(--font)}
+.tab-btn:hover{color:var(--T1)}
+.tab-btn.act{color:var(--P);border-bottom-color:var(--P)}
+.tab-pane{display:none}
+.tab-pane.act{display:block}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--BOR2);border-radius:99px}
+
+/* ── ANIMATION ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.fade{animation:fadeUp .22s ease}
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if request.user.is_authenticated %}
+<aside class="sb">
+  <div class="sb-brand">
+    <div class="sb-logo">📊</div>
+    <div>
+      <div class="sb-brandname">DataScope</div>
+      <div class="sb-brandtag">Analytics Platform</div>
+    </div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-section">
+      <div class="sb-seclabel">Workspace</div>
+      <a href="{% url 'overview' %}" class="sb-link {% if request.resolver_match.url_name == 'overview' %}act{% endif %}">
+        <span class="ico">🏠</span> Kontrol Paneli
+      </a>
+    </div>
+    <div class="sb-section">
+      <div class="sb-seclabel">Veri</div>
+      <a href="{% url 'upload_dataset' %}" class="sb-link {% if request.resolver_match.url_name == 'upload_dataset' %}act{% endif %}">
+        <span class="ico">⬆️</span> Veri Yükle
+      </a>
+      <a href="{% url 'dataset_list' %}" class="sb-link {% if request.resolver_match.url_name == 'dataset_list' %}act{% endif %}">
+        <span class="ico">📂</span> Datasetlerim
+      </a>
+      <a href="{% url 'analyses_list' %}" class="sb-link {% if request.resolver_match.url_name == 'analyses_list' %}act{% endif %}">
+        <span class="ico">📊</span> Analizler
+      </a>
+    </div>
+    <div class="sb-section">
+      <div class="sb-seclabel">Araçlar</div>
+      <a href="{% url 'clean_list' %}" class="sb-link {% if request.resolver_match.url_name == 'clean_list' or request.resolver_match.url_name == 'clean_dataset' %}act{% endif %}">
+        <span class="ico">🧹</span> Veri Temizle
+      </a>
+      <a href="{% url 'compare_datasets' %}" class="sb-link {% if request.resolver_match.url_name == 'compare_datasets' %}act{% endif %}">
+        <span class="ico">🔀</span> Veri Karşılaştır
+      </a>
+    </div>
+    {% if request.resolver_match.url_name == 'dataset_dashboard' %}
+    <div class="sb-section">
+      <div class="sb-seclabel">Aktif Analiz</div>
+      <div class="sb-link act"><span class="ico">📈</span> <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Analiz Paneli</span></div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="sb-footer">
+    <a href="{% url 'account' %}" class="uc">
+      <div class="ua">{{ request.user.username|first|upper }}</div>
+      <div><div class="uc-name">{{ request.user.username }}</div><div class="uc-role">Analytics User</div></div>
+    </a>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+      <button type="submit" class="btn btn-sec w100" style="justify-content:center">🚪 Çıkış Yap</button>
+    </form>
+  </div>
+</aside>
+
+<div class="tb">
+  <div class="tb-l">
+    <div>
+      <div class="pg-title">{% block page_title %}DataScope{% endblock %}</div>
+      <div class="pg-sub">{% block page_sub %}{% endblock %}</div>
+    </div>
+  </div>
+  <div class="tb-r">
+    <!-- DARK MODE TOGGLE -->
+    <span class="dm-label" id="dm-label">☀️</span>
+    <label class="dm-toggle" title="Dark mode">
+      <input type="checkbox" id="dm-input" onchange="toggleDark(this.checked)">
+      <div class="dm-track"></div>
+      <div class="dm-thumb" id="dm-thumb">☀️</div>
+    </label>
+    <a href="{% url 'upload_dataset' %}" class="btn btn-prim btn-sm">+ Veri Yükle</a>
+    <div style="display:flex;align-items:center;gap:7px;padding:4px 12px 4px 6px;background:var(--SURF2);border:1px solid var(--BOR);border-radius:999px;font-size:13px;font-weight:500;color:var(--T2);transition:all var(--tr)">
+      <div class="ua" style="width:22px;height:22px;font-size:9px">{{ request.user.username|first|upper }}</div>
+      {{ request.user.username }}
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  {% if messages %}
+  <div class="msgs">{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}</div>
+  {% endif %}
+  <main class="main"><div class="wrap fade">{% block content %}{% endblock %}</div></main>
+</div>
+
+{% else %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+
+{% block extra_js %}{% endblock %}
+
+<script>
+(function(){
+  const saved = localStorage.getItem('ds-theme') || 'light';
+  applyTheme(saved, false);
+})();
+
+function applyTheme(theme, save){
+  document.documentElement.setAttribute('data-theme', theme);
+  const inp = document.getElementById('dm-input');
+  const thumb = document.getElementById('dm-thumb');
+  const label = document.getElementById('dm-label');
+  const dark = theme === 'dark';
+  if(inp) inp.checked = dark;
+  if(thumb) thumb.textContent = dark ? '🌙' : '☀️';
+  if(label) label.textContent = dark ? '🌙' : '☀️';
+  if(save) localStorage.setItem('ds-theme', theme);
+  // Update Chart.js defaults if loaded
+  if(window.Chart){
+    const c = dark ? '#94a3b8' : '#94a3b8';
+    const g = dark ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.04)';
+    Chart.defaults.color = c;
+    if(Chart.defaults.plugins && Chart.defaults.plugins.legend)
+      Chart.defaults.plugins.legend.labels.color = c;
+  }
+}
+
+function toggleDark(on){
+  applyTheme(on ? 'dark' : 'light', true);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+# Sanal ortam
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Django
+*.log
+db.sqlite3
+db.sqlite3-journal
+media/datasets/
+staticfiles/
+
+# IDE / Editör
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Ortam değişkenleri
+.env
+.env.local
+
+# OS
+Thumbs.db

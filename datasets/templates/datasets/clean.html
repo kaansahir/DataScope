@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block title %}Veri Temizle — {{ dataset.title }}{% endblock %}
+{% block page_title %}Veri Temizleme{% endblock %}
+{% block page_sub %}{{ dataset.title }} — eksik değer ve duplikat temizleme{% endblock %}
+
+{% block content %}
+{% if error %}
+<div class="card" style="border-left:3px solid var(--RED)">
+  <div style="font-size:22px;margin-bottom:8px">⚠️</div>
+  <div class="sec-ttl">Dosya okunamadı</div>
+  <p class="muted text-sm" style="margin-top:6px">{{ error }}</p>
+  <div style="margin-top:16px"><a href="{% url 'clean_list' %}" class="btn btn-sec">← Geri Dön</a></div>
+</div>
+{% else %}
+
+<div class="ph">
+  <div>
+    <h1>{{ dataset.title }}</h1>
+    <p>{{ stats.rows }} satır · {{ stats.columns }} sütun · {{ stats.missing_values }} eksik değer · {{ stats.duplicate_rows }} duplikat</p>
+  </div>
+  <div class="ph-actions">
+    <a href="{% url 'dataset_dashboard' dataset.id %}" class="btn btn-sec">📊 Analiz</a>
+    <a href="{% url 'dataset_detail' dataset.id %}" class="btn btn-sec">📋 Detay</a>
+    <a href="{% url 'clean_list' %}" class="btn btn-sec">← Geri</a>
+  </div>
+</div>
+
+<div class="g12">
+
+  <!-- SOL: Temizleme Formu -->
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <form method="POST">
+      {% csrf_token %}
+
+      <!-- Duplikat -->
+      <div class="card mb14">
+        <div class="sec-hd mb14">
+          <div>
+            <div class="sec-ttl">🔁 Tekrarlı Satırlar</div>
+            <div class="sec-sub">{{ stats.duplicate_rows }} tekrarlı değer tespit edildi</div>
+          </div>
+          {% if stats.duplicate_rows > 0 %}
+          <span class="badge badge-r">{{ stats.duplicate_rows }} adet</span>
+          {% else %}
+          <span class="badge badge-g">Temiz</span>
+          {% endif %}
+        </div>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px;background:var(--SURF2);border-radius:var(--RS);border:1px solid var(--BOR)">
+          <input type="checkbox" name="remove_duplicates" value="1" style="width:16px;height:16px;accent-color:var(--P)" {% if stats.duplicate_rows == 0 %}disabled{% endif %}>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--T1)">Tekrarlı (Duplicate) satırları sil</div>
+            <div style="font-size:12px;color:var(--T3)">Tamamen aynı satırlar kaldırılır</div>
+          </div>
+        </label>
+      </div>
+
+      <!-- Eksik Değer -->
+      <div class="card mb14">
+        <div class="sec-hd mb14">
+          <div>
+            <div class="sec-ttl">⚠️ Eksik Değerler</div>
+            <div class="sec-sub">{{ stats.missing_values }} boş hücre tespit edildi</div>
+          </div>
+          {% if stats.missing_values > 0 %}
+          <span class="badge badge-y">{{ stats.missing_values }} adet</span>
+          {% else %}
+          <span class="badge badge-g">Temiz</span>
+          {% endif %}
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:12px;background:var(--SURF2);border-radius:var(--RS);border:1px solid var(--BOR)">
+            <input type="radio" name="fill_method" value="mean" style="margin-top:3px;accent-color:var(--P)">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--T1)">Ortalama ile doldur</div>
+              <div style="font-size:12px;color:var(--T3)">Sayısal sütunlardaki boşluklar sütun ortalamasıyla doldurulur</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:12px;background:var(--SURF2);border-radius:var(--RS);border:1px solid var(--BOR)">
+            <input type="radio" name="fill_method" value="median" style="margin-top:3px;accent-color:var(--P)">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--T1)">Medyan ile doldur</div>
+              <div style="font-size:12px;color:var(--T3)">Aykırı değerlere karşı daha dayanıklı yöntem</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:12px;background:var(--SURF2);border-radius:var(--RS);border:1px solid var(--BOR)">
+            <input type="radio" name="fill_method" value="mode" style="margin-top:3px;accent-color:var(--P)">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--T1)">Mod ile doldur</div>
+              <div style="font-size:12px;color:var(--T3)">En sık tekrar eden değerle doldurur — kategorik için uygun</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:12px;background:var(--SURF2);border-radius:var(--RS);border:1px solid var(--BOR)">
+            <input type="radio" name="fill_method" value="drop" style="margin-top:3px;accent-color:var(--P)">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--T1)">Eksik satırları sil</div>
+              <div style="font-size:12px;color:var(--T3)">Herhangi bir boş değer içeren tüm satırlar kaldırılır</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:12px;background:var(--SURF2);border-radius:var(--RS);border:1px solid var(--BOR)">
+            <input type="radio" name="fill_method" value="" checked style="margin-top:3px;accent-color:var(--P)">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--T1)">Değiştirme</div>
+              <div style="font-size:12px;color:var(--T3)">Eksik değerlere dokunma</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- İKİ BUTON — aynı form, farklı action -->
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button type="submit" formaction="{% url 'apply_cleaning' dataset.id %}" class="btn btn-prim" style="width:100%;justify-content:center;padding:13px;font-size:14px">
+          ⬇️ Temizlenmiş CSV'yi İndir
+        </button>
+        <button type="submit" formaction="{% url 'save_cleaned_dataset' dataset.id %}" class="btn btn-sec" style="width:100%;justify-content:center;padding:13px;font-size:14px">
+          💾 Datasetlere Kaydet
+        </button>
+      </div>
+      <p class="muted text-xs" style="margin-top:8px;text-align:center">Orijinal dosyanız değişmez.</p>
+
+    </form>
+  </div>
+
+  <!-- SAĞ: Sütun Durumu -->
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="card">
+      <div class="sec-ttl mb14">📊 Sütun Bazlı Eksik Değerler</div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Sütun</th>
+              <th>Tip</th>
+              <th>Eksik</th>
+              <th>Durum</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in col_stats %}
+            <tr>
+              <td class="bold">{{ c.name }}</td>
+              <td><span class="badge badge-gr">{{ c.dtype }}</span></td>
+              <td>{% if c.nulls > 0 %}<span style="color:var(--RED);font-weight:700">{{ c.nulls }}</span>{% else %}0{% endif %}</td>
+              <td>
+                {% if c.nulls == 0 %}
+                <span class="badge badge-g">✓ Temiz</span>
+                {% elif c.null_pct > 50 %}
+                <span class="badge badge-r">Kritik</span>
+                {% else %}
+                <span class="badge badge-y">Eksik var</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-ttl mb8">💡 Öneri</div>
+      {% if stats.missing_values == 0 and stats.duplicate_rows == 0 %}
+      <p style="font-size:13px;color:var(--T2);line-height:1.7">✅ Veriniz temiz! Eksik veya tekrarlı değer bulunmuyor.</p>
+      {% elif stats.missing_values > 0 and stats.duplicate_rows > 0 %}
+      <p style="font-size:13px;color:var(--T2);line-height:1.7">⚠️ Hem eksik değer hem duplicate var. Önce tekrarlı değerleri sil, sonra eksik değerleri doldur. Sayısal veriler için <strong>medyan</strong> önerilir.</p>
+      {% elif stats.missing_values > 0 %}
+      <p style="font-size:13px;color:var(--T2);line-height:1.7">⚠️ Eksik değerler mevcut. Sayısal sütunlar için <strong>medyan</strong>, kategorik sütunlar için <strong>mod</strong> tercih edilir.</p>
+      {% else %}
+      <p style="font-size:13px;color:var(--T2);line-height:1.7">🔁 {{ stats.duplicate_rows }} duplikat satır var. Silinmesi analiz kalitesini artırır.</p>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+{% endif %}
+{% endblock %}

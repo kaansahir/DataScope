@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}{{ report.title }}{% endblock %}
+{% block page_title %}Rapor Detayı{% endblock %}
+{% block page_sub %}{{ report.created_at|date:"d M Y H:i" }}{% endblock %}
+
+{% block content %}
+<div class="ph">
+  <div>
+    <h1>{{ report.title }}</h1>
+    <p>
+      {% if report.context_type == 'İş & Satış' %}<span class="badge badge-g">{{ report.context_type }}</span>
+      {% elif report.context_type == 'Sağlık' %}<span class="badge badge-r">{{ report.context_type }}</span>
+      {% elif report.context_type == 'Eğitim' %}<span class="badge badge-b">{{ report.context_type }}</span>
+      {% else %}<span class="badge badge-gr">{{ report.context_type }}</span>{% endif %}
+      &nbsp;Dataset: <strong>{{ report.dataset.title }}</strong>
+      &nbsp;·&nbsp;{{ report.created_at|date:"d M Y H:i" }}
+    </p>
+  </div>
+  <div class="ph-actions">
+    <a href="{% url 'dataset_dashboard' report.dataset.id %}" class="btn btn-prim btn-sm">📊 Analizi Aç</a>
+    <a href="{% url 'export_pdf' report.dataset.id %}" class="btn btn-sec btn-sm" target="_blank">📄 PDF İndir</a>
+    <a href="{% url 'reports_list' %}" class="btn btn-sec btn-sm">← Raporlara Dön</a>
+  </div>
+</div>
+
+<!-- YÖNETİCİ ÖZETİ -->
+<div class="card mb20">
+  <div class="sec-ttl mb8">📝 Yönetici Özeti</div>
+  <p style="font-size:13px;color:var(--T2);line-height:1.75">{{ report.summary }}</p>
+</div>
+
+<div class="g2">
+  <!-- BULGULAR -->
+  <div class="card">
+    <div class="sec-hd mb14">
+      <div><div class="sec-ttl">🔍 Otomatik İçgörüler</div></div>
+      <span class="badge badge-p">{{ report.findings|length }} bulgu</span>
+    </div>
+    {% for f in report.findings %}
+    <div class="ins {{ f.tag }}">
+      <div class="ins-ico">{{ f.icon }}</div>
+      <div class="ins-txt">{{ f.text }}</div>
+    </div>
+    {% empty %}
+    <div class="empty" style="padding:20px">
+      <p>Bulgu bulunamadı.</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- TEKNİK BİLGİ -->
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div class="card">
+      <div class="sec-ttl mb8">📈 Temel Metrikler</div>
+      {% if report.top_metrics %}
+      <div>{% for m in report.top_metrics %}<span class="badge badge-p" style="margin:2px">{{ m }}</span>{% endfor %}</div>
+      {% else %}
+      <p class="muted text-sm">Metrik bulunamadı.</p>
+      {% endif %}
+    </div>
+
+  <div class="card">
+  <div class="sec-ttl mb8">📊 Veri İstatistikleri</div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;justify-content:space-between;font-size:13px">
+      <span class="muted">Toplam Satır</span>
+      <span class="bold">{{ report.dataset.row_count }}</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:13px">
+      <span class="muted">Toplam Sütun</span>
+      <span class="bold">{{ report.dataset.column_count }}</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:13px">
+      <span class="muted">Kalite Skoru</span>
+      <span class="bold">
+        {% if report.dataset.quality_score >= 85 %}<span class="badge badge-g">{{ report.dataset.quality_score }}/100</span>
+        {% elif report.dataset.quality_score >= 60 %}<span class="badge badge-y">{{ report.dataset.quality_score }}/100</span>
+        {% else %}<span class="badge badge-r">{{ report.dataset.quality_score }}/100</span>{% endif %}
+      </span>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:13px">
+      <span class="muted">Veri Bağlamı</span>
+      <span class="bold">{{ report.context_type }}</span>
+    </div>
+  </div>
+</div>
+
+    <div class="card">
+      <div class="sec-ttl mb8">📋 Rapor Bilgisi</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;font-size:13px">
+          <span class="muted">Dataset</span>
+          <span class="bold">{{ report.dataset.title }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px">
+          <span class="muted">Bağlam</span>
+          <span class="bold">{{ report.context_type }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px">
+          <span class="muted">Kayıt Tarihi</span>
+          <span class="bold">{{ report.created_at|date:"d M Y H:i" }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px">
+          <span class="muted">Bulgu Sayısı</span>
+          <span class="bold">{{ report.findings|length }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-ttl mb8">⚠️ İşlemler</div>
+      <form method="post" action="{% url 'delete_report' report.id %}" onsubmit="return confirm('Bu rapor silinsin mi?')">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-red" style="width:100%;justify-content:center">🗑 Raporu Sil</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

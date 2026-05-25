@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giriş Yap — DataScope</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--P:#5f4ee8;--PD:#4a3bd0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;background:#0f0b2e}
+
+/* LEFT */
+.left{width:58%;background:linear-gradient(145deg,#0f0b2e 0%,#1e1560 45%,#2d1f8a 100%);padding:0;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.left::before{content:'';position:absolute;top:-150px;right:-150px;width:500px;height:500px;border-radius:50%;background:rgba(159,140,255,.08);pointer-events:none}
+.left::after{content:'';position:absolute;bottom:-100px;left:-100px;width:400px;height:400px;border-radius:50%;background:rgba(95,78,232,.1);pointer-events:none}
+
+/* Floating cards decoration */
+.deco-cards{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:1;opacity:.7}
+.deco-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 16px;backdrop-filter:blur(6px);min-width:180px}
+.deco-card-title{font-size:10px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.deco-card-val{font-size:20px;font-weight:800;color:#fff}
+.deco-card-sub{font-size:11px;color:rgba(255,255,255,.45);margin-top:2px}
+.deco-bar{height:4px;border-radius:99px;margin-top:8px;background:rgba(255,255,255,.1)}
+.deco-bar-fill{height:100%;border-radius:99px}
+
+.left-inner{padding:52px 48px;flex:1;display:flex;flex-direction:column;justify-content:space-between;position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:0}
+.brand-logo{width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:24px;backdrop-filter:blur(8px)}
+.brand-name{font-size:22px;font-weight:900;color:#fff;letter-spacing:-.3px}
+.brand-tag{font-size:11px;color:rgba(255,255,255,.45);margin-top:1px}
+
+.hero{margin:auto 0;padding:48px 0 32px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:999px;font-size:12px;color:rgba(255,255,255,.8);font-weight:600;margin-bottom:28px}
+.hero-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.hero h1{font-size:42px;font-weight:900;color:#fff;line-height:1.12;letter-spacing:-.5px;margin-bottom:20px}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:15px;color:rgba(255,255,255,.65);line-height:1.75;max-width:440px;margin-bottom:36px}
+
+.feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:480px}
+.feat{display:flex;align-items:flex-start;gap:11px;padding:13px 15px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.feat-ico{width:34px;height:34px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:17px}
+.fi-pur{background:rgba(167,139,250,.18)}
+.fi-grn{background:rgba(74,222,128,.12)}
+.fi-blu{background:rgba(96,165,250,.12)}
+.fi-org{background:rgba(251,191,36,.12)}
+.feat-title{font-size:12px;font-weight:700;color:#fff;margin-bottom:2px}
+.feat-desc{font-size:11px;color:rgba(255,255,255,.45);line-height:1.45}
+
+.stats-bar{display:flex;gap:32px;padding-top:0}
+.stat-n{font-size:24px;font-weight:900;color:#fff}
+.stat-l{font-size:11px;color:rgba(255,255,255,.45);margin-top:2px}
+
+/* RIGHT */
+.right{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 48px;background:#f4f5fb}
+.card{width:100%;max-width:420px;background:#fff;border-radius:22px;padding:40px;box-shadow:0 20px 60px rgba(20,30,80,.13);border:1px solid #e5e8f5}
+.card h2{font-size:26px;font-weight:900;color:#12152a;margin-bottom:6px}
+.card .sub{font-size:14px;color:#8891b0;margin-bottom:28px}
+
+/* Form override */
+.card p{margin-bottom:14px}
+.card p label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#3d4466;margin-bottom:6px}
+.card p input[type=text],.card p input[type=password],.card p input[type=email]{width:100%;padding:12px 14px;border:1.5px solid #d8ddf0;border-radius:10px;font-size:14px;color:#12152a;outline:none;transition:.15s;box-sizing:border-box}
+.card p input:focus{border-color:var(--P);box-shadow:0 0 0 4px rgba(95,78,232,.1)}
+.card p .helptext{font-size:11px;color:#8891b0;margin-top:4px;display:block}
+.card ul.errorlist{list-style:none;margin-top:4px}
+.card ul.errorlist li{font-size:11px;color:#e84040}
+
+.btn-sub{width:100%;padding:14px;margin-top:4px;background:linear-gradient(135deg,var(--P),#8b7cfa);color:#fff;border:none;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;transition:.2s;box-shadow:0 6px 20px rgba(95,78,232,.35);letter-spacing:.01em}
+.btn-sub:hover{transform:translateY(-1px);box-shadow:0 10px 30px rgba(95,78,232,.45)}
+.btn-sub:active{transform:none}
+
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:#b0b8cc;font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#e5e8f5}
+.foot{text-align:center;font-size:13px;color:#8891b0;margin-top:14px}
+.foot a{color:var(--P);font-weight:700;text-decoration:none}
+.foot a:hover{text-decoration:underline}
+.err-box{padding:11px 14px;border-radius:9px;background:#fef0f0;border:1px solid #fcc;color:#c01414;font-size:13px;font-weight:600;margin-bottom:16px}
+
+@media(max-width:960px){.left{display:none}.right{padding:32px 24px;background:#0f0b2e;align-items:flex-start;padding-top:60px}.card{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);box-shadow:none}.card h2,.card .sub,.card p label{color:#fff}.card p input[type=text],.card p input[type=password]{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:#fff}.foot{color:rgba(255,255,255,.5)}.foot a{color:#a78bfa}}
+</style>
+</head>
+<body>
+
+<div class="left">
+  <div class="left-inner">
+    <div class="brand">
+      <div class="brand-logo">📊</div>
+      <div><div class="brand-name">DataScope</div><div class="brand-tag">Analytics Platform</div></div>
+    </div>
+
+    <div class="hero">
+      <div class="hero-badge"><div class="hero-dot"></div> Yapay Zeka Destekli Analiz</div>
+      <h1>Verinizi yükleyin.<br><em>Kararlarınızı verin.</em></h1>
+      <p>CSV veya Excel dosyanızı yükleyin. DataScope saniyeler içinde analiz eder, grafik oluşturur, önemli bulguları tespit eder ve raporunuzu hazırlar. Formül yok, kod yok.</p>
+      <div class="feat-grid">
+        <div class="feat">
+          <div class="feat-ico fi-pur">🤖</div>
+          <div><div class="feat-title">Otomatik Analiz</div><div class="feat-desc">İçgörüler saniyeler içinde hazır</div></div>
+        </div>
+        <div class="feat">
+          <div class="feat-ico fi-grn">📊</div>
+          <div><div class="feat-title">Akıllı Grafikler</div><div class="feat-desc">Veriye uygun grafik tipi seçimi</div></div>
+        </div>
+        <div class="feat">
+          <div class="feat-ico fi-blu">🔍</div>
+          <div><div class="feat-title">Anomali Tespiti</div><div class="feat-desc">Aykırı değer ve kalite analizi</div></div>
+        </div>
+        <div class="feat">
+          <div class="feat-ico fi-org">📄</div>
+          <div><div class="feat-title">Hazır Rapor</div><div class="feat-desc">Yönetici özeti ve bulgular</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div><div class="stat-n">0 dk</div><div class="stat-l">Kurulum süresi</div></div>
+      <div><div class="stat-n">6+</div><div class="stat-l">Otomatik içgörü</div></div>
+      <div><div class="stat-n">CSV/XLS</div><div class="stat-l">Desteklenen format</div></div>
+    </div>
+  </div>
+
+  <!-- Floating KPI cards decoration -->
+  <div class="deco-cards">
+    <div class="deco-card">
+      <div class="deco-card-title">Toplam Satış</div>
+      <div class="deco-card-val">₺2.4M</div>
+      <div class="deco-card-sub">↑ %12.4 bu ay</div>
+      <div class="deco-bar"><div class="deco-bar-fill" style="width:72%;background:linear-gradient(90deg,#4ade80,#22d3ee)"></div></div>
+    </div>
+    <div class="deco-card">
+      <div class="deco-card-title">Kalite Skoru</div>
+      <div class="deco-card-val">94/100</div>
+      <div class="deco-card-sub">Yüksek güvenilirlik</div>
+      <div class="deco-bar"><div class="deco-bar-fill" style="width:94%;background:linear-gradient(90deg,#a78bfa,#60a5fa)"></div></div>
+    </div>
+    <div class="deco-card">
+      <div class="deco-card-title">Aktif Dataset</div>
+      <div class="deco-card-val">12</div>
+      <div class="deco-card-sub">3 analiz hazır</div>
+      <div class="deco-bar"><div class="deco-bar-fill" style="width:55%;background:linear-gradient(90deg,#fb923c,#fbbf24)"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="right">
+  <div class="card">
+    <h2>Hoş geldiniz 👋</h2>
+    <p class="sub">Hesabınıza giriş yapın ve analizlerinize devam edin.</p>
+
+    {% if form.errors %}
+    <div class="err-box">⚠️ Kullanıcı adı veya şifre hatalı.</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <p><label>Kullanıcı Adı</label><input type="text" name="username" autofocus placeholder="kullanici_adi"></p>
+      <p><label>Şifre</label><input type="password" name="password" placeholder="••••••••"></p>
+      <button type="submit" class="btn-sub">Giriş Yap →</button>
+    </form>
+
+    <div class="divider">veya</div>
+    <div class="foot">Hesabınız yok mu? <a href="{% url 'register' %}">Ücretsiz kayıt olun</a></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const t=localStorage.getItem("ds-theme");
+  if(t==="dark"){document.documentElement.setAttribute("data-theme","dark");document.body.style.background="#0c0e1a"}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Veri Temizle{% endblock %}
+{% block page_title %}Veri Temizleme{% endblock %}
+{% block page_sub %}Datasetlerinizi analiz edin ve temizleyin{% endblock %}
+
+{% block content %}
+<div class="ph">
+  <div>
+    <h1>Veri Temizleme</h1>
+    <p>Kalite skoru düşük datasetler önce listelenir. Temizlemek istediğiniz dataseti seçin.</p>
+  </div>
+</div>
+
+{% if datasets %}
+
+<!-- KALİTE ÖZETI -->
+<div class="kpi-grid mb20">
+  <div class="kpi kpi-g">
+    <div class="kpi-ico">✅</div>
+    <div class="kpi-lbl">Yüksek Kalite</div>
+    <div class="kpi-val">{{ yuksek_count }}</div>
+    <div class="kpi-note">85+ skor</div>
+  </div>
+  <div class="kpi kpi-o">
+    <div class="kpi-ico">⚠️</div>
+    <div class="kpi-lbl">Orta Kalite</div>
+    <div class="kpi-val">{{ orta_count }}</div>
+    <div class="kpi-note">60-84 skor</div>
+  </div>
+  <div class="kpi kpi-r">
+    <div class="kpi-ico">🔴</div>
+    <div class="kpi-lbl">Düşük Kalite</div>
+    <div class="kpi-val">{{ dusuk_count }}</div>
+    <div class="kpi-note">60 altı skor</div>
+  </div>
+</div>
+<!-- DATASET LİSTESİ -->
+<div class="card">
+  <div class="sec-hd mb14">
+    <div><div class="sec-ttl">Datasetler — Kalite Skoruna Göre</div><div class="sec-sub">Düşük kaliteli datasetler önce gösterilir</div></div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:10px">
+    {% for d in datasets %}
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:var(--RS);border:1px solid var(--BOR);background:var(--SURF);gap:12px">
+
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:700;color:var(--T1);margin-bottom:4px">{{ d.title }}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <span class="muted text-sm">{{ d.row_count }} satır</span>
+          <span class="muted text-sm">{{ d.column_count }} sütun</span>
+          <span class="muted text-sm">{{ d.uploaded_at|date:"d M Y" }}</span>
+          {% if d.context_type == 'İş & Satış' %}<span class="badge badge-g">{{ d.context_type }}</span>
+          {% elif d.context_type == 'Sağlık' %}<span class="badge badge-r">{{ d.context_type }}</span>
+          {% elif d.context_type == 'Eğitim' %}<span class="badge badge-b">{{ d.context_type }}</span>
+          {% else %}<span class="badge badge-gr">{{ d.context_type }}</span>{% endif %}
+        </div>
+      </div>
+
+      <!-- KALİTE SKORU GÖSTERGESI -->
+      <div style="text-align:center;flex-shrink:0;width:80px">
+        <div style="font-size:22px;font-weight:900;color:{% if d.quality_score >= 85 %}var(--GRN){% elif d.quality_score >= 60 %}var(--YLW){% else %}var(--RED){% endif %}">{{ d.quality_score }}</div>
+        <div style="font-size:10px;color:var(--T3)">/100</div>
+        {% if d.quality_score >= 85 %}
+        <span class="badge badge-g" style="font-size:10px;margin-top:4px">Temiz</span>
+        {% elif d.quality_score >= 60 %}
+        <span class="badge badge-y" style="font-size:10px;margin-top:4px">Orta</span>
+        {% else %}
+        <span class="badge badge-r" style="font-size:10px;margin-top:4px">Kritik</span>
+        {% endif %}
+      </div>
+
+      <!-- ÖNERİ -->
+      <div style="flex-shrink:0;max-width:200px;font-size:11px;color:var(--T3);line-height:1.5">
+        {% if d.quality_score >= 85 %}
+        ✅ Veri kalitesi yüksek. Temizleme gerekmeyebilir.
+        {% elif d.quality_score >= 60 %}
+        ⚠️ Orta kalite. Eksik değerler veya tekrarlı (duplicate) değerler olabilir.
+        {% else %}
+        🔴 Düşük kalite. Analiz öncesi temizleme önerilir.
+        {% endif %}
+      </div>
+
+      <!-- BUTON -->
+      <div style="flex-shrink:0">
+        <a href="{% url 'clean_dataset' d.id %}" class="btn btn-prim btn-sm">🧹 Temizle →</a>
+      </div>
+
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% else %}
+<div class="card">
+  <div class="empty">
+    <div class="empty-ico">🧹</div>
+    <h3>Henüz dataset yok</h3>
+    <p>Önce bir CSV veya Excel dosyası yükleyin.</p>
+    <div style="margin-top:18px"><a href="{% url 'upload_dataset' %}" class="btn btn-prim">⬆️ Veri Yükle</a></div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
